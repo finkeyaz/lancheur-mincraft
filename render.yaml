@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: hub-accueil
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn server:app --timeout 120
+    envVars:
+      - key: ADMIN_CODE
+        value: "1455"
