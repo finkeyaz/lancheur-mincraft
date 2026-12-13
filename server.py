@@ -112,3 +112,19 @@ def post_test():
 def get_tests():
     admin_only()
     return jsonify(tests=TESTS[::-1])
+
+
+@app.get("/tests")
+def page_tests():
+    """Page à ouvrir dans le navigateur : affiche les textes de test reçus."""
+    from html import escape
+    lignes = "".join(
+        "<li><small>" + time.strftime("%d/%m %H:%M:%S", time.localtime(t["t"])) + "</small> &nbsp; " + escape(t["text"]) + "</li>"
+        for t in TESTS[::-1]
+    ) or "<li>Aucun message reçu pour le moment.</li>"
+    page = ("<!doctype html><meta charset='utf-8'><meta http-equiv='refresh' content='5'>"
+            "<title>Tests serveur</title>"
+            "<body style='font-family:sans-serif;background:#111;color:#eee;padding:24px'>"
+            "<h2>Serveur OK 🟢 : messages reçus</h2><ul style='line-height:1.8'>" + lignes + "</ul>"
+            "<p><small>Cette page se met à jour toute seule toutes les 5 secondes.</small></p>")
+    return page
