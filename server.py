@@ -73,3 +73,42 @@ def del_mod(name):
     if n:
         (DATA / n).unlink(missing_ok=True)
     return jsonify(ok=True)
+
+
+# ---------- Test de connexion (messages de test) ----------
+import time
+from flask import make_response
+TESTS = []  # derniers messages de test, en mémoire
+
+
+@app.after_request
+def cors(resp):
+    resp.headers["Access-Control-Allow-Origin"] = "*"
+    resp.headers["Access-Control-Allow-Headers"] = "Content-Type, X-Admin-Code"
+    resp.headers["Access-Control-Allow-Methods"] = "GET, POST, DELETE, OPTIONS"
+    return resp
+
+
+@app.route("/api/<path:_p>", methods=["OPTIONS"])
+def preflight(_p):
+    return make_response("", 204)
+
+
+@app.get("/api/ping")
+def ping():
+    return jsonify(ok=True, t=int(time.time()))
+
+
+@app.post("/api/test")
+def post_test():
+    txt = str((request.get_json(silent=True) or {}).get("text", "")).strip()[:300]
+    if txt:
+        TESTS.append({"text": txt, "t": int(time.time())})
+        del TESTS[:-50]
+    return jsonify(ok=True)
+
+
+@app.get("/api/admin/tests")
+def get_tests():
+    admin_only()
+    return jsonify(tests=TESTS[::-1])
